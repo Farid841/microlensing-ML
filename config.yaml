@@ -1,0 +1,4 @@
+raw_dir: /home/farid/Desktop/fink/fink-client/ftransfer_ztf_2026-11-09_6037
+alerts_dir: data/alerts
+memory_limit: 8GB
+threads: 4
