@@ -1,0 +1,17 @@
+data/
+tmp/
+out/
+cache/
+model/
+.venv/
+*.duckdb*
+.ipynb_checkpoints/
+.claude/settings.local.json
+node_modules/
+presentation/dist/
+__pycache__/
+# KMTNet data are for internal use only: raw files and merged catalogues stay local
+reference/raw/kmtnet_*.dat
+reference/microlensing_confirmed.csv
+reference/known_events.csv
+reference/positifs_ztf.parquet
