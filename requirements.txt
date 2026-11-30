@@ -1,0 +1,11 @@
+duckdb
+pyarrow
+pandas
+pyyaml
+jupyter
+scipy
+matplotlib
+MicroLIA==2.8.1
+scikit-learn
+joblib
+pysqlite3-binary
