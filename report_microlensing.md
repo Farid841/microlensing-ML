@@ -239,6 +239,36 @@ Two 2025 "false positives" look very much like **real, unpublished microlensing 
 
 We found no publication about them. If they are real, the true false-positive rate is slightly lower than measured.
 
+### 6.4 Model comparison and ablation (`16_comparaison.ipynb`)
+
+All models are evaluated on the same frozen test, with the same metrics. In each ablation the random forest is retrained with **one** thing changed. For the "new simulations" pair, both simulation sets were regenerated from the same cache and the same random draws, so only the ZTF history differs. These numbers describe the models; they were not used to choose a new one.
+
+| Model | Recall, stage 1 (≥ 2 alerts) | FP objects / night, stage 1 | Recall + stage 2 early | FP objects / night + stage 2 | Before the peak (stage 2) |
+|---|---|---|---|---|---|
+| `mulens` (Fink) | **0.00** [0.00–0.00] | 0 | — | — | 0 |
+| **Frozen RF (current model)** | 0.86 [0.76–0.95] | 6.9 [4.4–9.4] | 0.53 [0.39–0.64] | 2.1 [0.7–3.9] | 21 |
+| Gradient boosting | 0.93 [0.86–0.98] | 14.7 [9.9–19.0] | 0.56 [0.42–0.68] | 4.1 [2.0–6.6] | 20 |
+| RF without `abs_l` | 0.83 [0.73–0.92] | 6.5 [4.1–9.1] | 0.53 [0.41–0.66] | 2.2 [0.8–3.9] | 21 |
+| RF without `sso` | 0.83 [0.73–0.92] | 6.5 [3.9–9.0] | 0.51 [0.39–0.63] | 2.1 [0.7–3.9] | 21 |
+| RF, new simulations with history | 0.83 [0.73–0.92] | 6.6 [4.2–9.4] | 0.51 [0.39–0.63] | 2.2 [0.8–3.9] | 19 |
+| RF, new simulations without history | 0.88 [0.80–0.97] | 6.0 [3.8–8.4] | 0.53 [0.41–0.64] | 1.7 [0.6–2.9] | 21 |
+| RF without history features (`age`, `ndethist`) | 0.63 [0.49–0.75] | 19.7 [13.2–26.1] | 0.36 [0.24–0.49] | 2.1 [0.3–3.8] | 17 |
+| RF without shape or colour features | 0.85 [0.75–0.93] | 9.8 [6.3–13.1] | 0.54 [0.41–0.68] | 3.0 [1.1–5.4] | 20 |
+
+Thresholds: 0.9 for our models, 0.5 for `mulens`. 3 negatives had no light curve available from the Fink API and are counted as false positives (pessimistic rule).
+
+*The recall vs false-positive curves over all thresholds are produced by `16_comparaison.ipynb` (`out/comparaison_modeles.png`, not versioned).*
+
+**What the comparison shows:**
+
+1. **`mulens` detects none of the 99 test events**: every one of the 456 alerts of these objects has `mulens = 0` in the Fink API. Our model recovers 86% of the events with ≥ 2 alerts at stage 1.
+2. **The ZTF history features (`age`, `ndethist`) are essential.** Without them, recall drops from 0.86 to 0.63 and false positives triple (6.9 → 19.7 per night). This confirms that the model is mainly a novelty detector.
+3. **Shape and colour features help reduce false positives** (9.8 → 6.9 per night at stage 1, 3.0 → 2.1 after stage 2) without changing recall.
+4. **`abs_l` and `sso` have no measurable effect** on this test (differences far smaller than the confidence intervals).
+5. **The correction of the simulation history did not measurably help.** With paired simulations, the version without history is as good or slightly better (differences within the confidence intervals). The correction was physically motivated, but this test does not support it.
+6. **Gradient boosting** recovers a few more events but with about twice the false positives at the same threshold. On the full curves the two algorithms are close; neither clearly dominates.
+7. **Stage 2 lies on the stage 1 curve.** RF + stage 2 (0.53 recall, 2.1 FP/night) is about what stage 1 alone gives at a higher threshold (≈ 0.98–0.99). On this test, stage 2 therefore does not beat simply raising the threshold. Its remaining value would be interpretability (fit parameters, t₀ prediction) rather than purity; this should be checked, including earliness at matched false-positive rates.
+
 ---
 
 ## 7. Discussion
@@ -246,7 +276,7 @@ We found no publication about them. If they are real, the true false-positive ra
 ### What works
 - The system **generalises** to independent data. The per-object false-positive rate on the test (2.1 / night) matches validation (2.3–2.5).
 - About **half** of the well-sampled events are recovered, and **two thirds of those before the peak**, which is the scientific goal.
-- The current `mulens` classifier detected no event in the 2025 validation. We did not compute its recall on the test set.
+- The current `mulens` classifier detects none of the events, in the 2025 validation (0/24) as well as on the frozen test (0/99).
 
 ### Limitations
 1. **Supernovae.** On its rise, a SN looks like an achromatic Paczyński curve. It is the main source of remaining false positives.

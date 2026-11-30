@@ -36,7 +36,7 @@ Goal: publish `ztf-microlensing` in Fink AI, with a P(microlensing) score per al
 - [x] Stage 2 fixed (variation ≥ 30%, ≥ 3 detections, degenerate bounds only) + stage 1 random forest 0.9 → ~2.3 FP/night, 12/24 events 2025, 7 detected before the peak
 - [ ] Calibrate the score
 - [x] Measure recall on held-out real events and false positives per night (frozen test 2020–2024, `15`; see `report_microlensing.md`)
-- [ ] Model comparison and ablation on the frozen test, including `mulens` recall (`16`)
+- [x] Model comparison and ablation on the frozen test, including `mulens` recall (`16`): mulens 0/99; history features essential; stage 2 ≈ higher threshold
 
 ## D. MLflow
 - [ ] First run on a local MLflow
