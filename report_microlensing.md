@@ -267,7 +267,21 @@ Thresholds: 0.9 for our models, 0.5 for `mulens`. 3 negatives had no light curve
 4. **`abs_l` and `sso` have no measurable effect** on this test (differences far smaller than the confidence intervals).
 5. **The correction of the simulation history did not measurably help.** With paired simulations, the version without history is as good or slightly better (differences within the confidence intervals). The correction was physically motivated, but this test does not support it.
 6. **Gradient boosting** recovers a few more events but with about twice the false positives at the same threshold. On the full curves the two algorithms are close; neither clearly dominates.
-7. **Stage 2 lies on the stage 1 curve.** RF + stage 2 (0.53 recall, 2.1 FP/night) is about what stage 1 alone gives at a higher threshold (≈ 0.98–0.99). On this test, stage 2 therefore does not beat simply raising the threshold. Its remaining value would be interpretability (fit parameters, t₀ prediction) rather than purity; this should be checked, including earliness at matched false-positive rates.
+7. **Stage 2 lies on the stage 1 curve.** RF + stage 2 (0.53 recall, 2.1 FP/night) is about what stage 1 alone gives at a higher threshold (≈ 0.98–0.99). On this test, stage 2 therefore does not beat simply raising the threshold.
+
+**Equal false-positive comparison (`17_fp_egal.ipynb`).** A = RF 0.9 + stage 2 early; B = RF alone at the threshold with the same false-positive rate (0.983).
+
+| Option | FP objects / night | Recall (≥ 2 alerts) | Events found | Found before the peak | Median days from peak (first alert) |
+|---|---|---|---|---|---|
+| A: RF 0.9 + stage 2 early | 2.12 | 0.53 | 31 | 21 | −5.1 |
+| B: RF alone at 0.983 | 2.40 | 0.56 | 33 | 17 | +0.3 |
+
+- Recall difference A − B = −0.03 [−0.19, +0.12] (paired bootstrap): **no significant difference**.
+- At equal recall (RF alone at 0.985), the RF alone has slightly fewer false positives (1.83 vs 2.12 per night).
+- A finds more events before the peak (21 vs 17), but on the 21 events found by both, B is earlier more often (10 vs 4; median +1 day for A). A's advantage comes from **different** events, not from faster detection of the same ones.
+- The two options find quite different events (10 only by A, 12 only by B). Combining them could raise recall at a moderate cost in false positives, but this idea comes from the test set: it must be checked on new data (2026).
+
+Conclusion: on this test, stage 2 brings no measurable gain over a higher threshold, neither in purity nor in earliness. Its value is interpretability (fit parameters, t₀ and tE prediction for follow-up), not filtering.
 
 ---
 
